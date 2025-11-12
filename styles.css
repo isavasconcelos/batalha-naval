@@ -1,0 +1,93 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: "Hedvig Letters Serif", sans-serif;
+    background-color: #619AC7;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+}
+ 
+.header {
+    text-align: center;
+    padding: 25px 0;
+    background: #619AC7;
+}
+
+.header-title {
+    color: black;
+    font-weight: 400;
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+}
+
+.main-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.game-section,
+.image-section {
+    max-width: 400px;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.start-button,
+.restart-button {
+    background-color: black;
+    color: white;
+    text-align: center;
+    text-decoration: none;
+    width: 160px;
+    height: 60px;
+    display: inline-block;
+    font-size: 20px;
+    margin: 4px 2px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+}
+
+.start-button:hover,
+.restart-button:hover {
+    background-color:#00009C;
+}
+
+.hidden {
+    display: none;
+}
+
+.image-section img {
+    max-width: 100%;
+    height: auto;
+}
+
+.table-container {
+    display: flex;
+    justify-content: center;
+}
+.score {
+    position: absolute;
+    top: 100px;
+    right: 150px; 
+    color: black;
+    font-weight: 700;
+    font-size: 30px;
+    text-align: center;
+}
+.vidas {
+    position: absolute;
+    top: 140px;
+    right: 150px; 
+    color: black;
+    font-weight: 700;
+    font-size: 30px;
+    text-align: center;
+}
