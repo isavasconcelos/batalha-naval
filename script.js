@@ -1,49 +1,51 @@
+const NUM_ROWS = 10;
+const NUM_COLS = 10;
+const IMAGENS_DISPONIVEIS = [
+    '/imagens/Wave.png',
+    '/imagens/Ship-1.png',
+    '/imagens/Ship-2.png',
+    '/imagens/Ship-3.png',
+    '/imagens/bomba.png'
+];
+
+let matrizJogo = [];
+let score = 10;
+let vidas = 3;
+
+
 function gerarMatriz() {
-    var matriz = [];
-    var imagensDisponiveis = ['/imagens/Wave.png', '/imagens/Ship-1.png', '/imagens/Ship-2.png', '/imagens/Ship-3.png', '/imagens/bomba.png'];
-
-    for (let i = 0; i < 10; i++) {
-        matriz.push([]);
-        for (let j = 0; j < 10; j++) {
-            let index = Math.floor(Math.random() * imagensDisponiveis.length);
-            matriz[i].push(imagensDisponiveis[index]);
+    const matriz = [];
+    for (let i = 0; i < NUM_ROWS; i++) {
+        const linha = [];
+        for (let j = 0; j < NUM_COLS; j++) {
+            const index = Math.floor(Math.random() * IMAGENS_DISPONIVEIS.length);
+            linha.push(IMAGENS_DISPONIVEIS[index]);
         }
+        matriz.push(linha);
     }
-
     return matriz;
 }
 
 
-var imagens = gerarMatriz();
-
-function atirar(x, y) {
-    var imagemClicada = document.querySelector('table tr:nth-child(' + (x+1) + ') td:nth-child(' + (y+1) + ') img');
-    var caminhoImagem = imagens[x][y];
-    imagemClicada.src = caminhoImagem;
-    atualizarScore(caminhoImagem);
-    atualizarVidas(caminhoImagem); 
-    acabouBarcos(caminhoImagem)
-}
-
-var numRows = 10;
-var numCols = 10;
-
-
 function criarTabela() {
-    var tableDiv = document.getElementById('table-container'); 
-    var table = document.createElement('table'); 
+    const tableDiv = document.getElementById('table-container');
+    const table = document.createElement('table');
+    
+    document.body.classList.add('game-active');
+    document.querySelector('.title-container').classList.add('hidden');
 
-    for (var linha = 0; linha < numRows; linha++) {
-        var row = document.createElement('tr'); 
-        for (var coluna = 0; coluna < numCols; coluna++) {
-            var cell = document.createElement('td'); 
-            var imagem = document.createElement('img');
+    matrizJogo = gerarMatriz();
+
+    for (let i = 0; i < NUM_ROWS; i++) {
+        const row = document.createElement('tr');
+        for (let j = 0; j < NUM_COLS; j++) {
+            const cell = document.createElement('td');
+            const imagem = document.createElement('img');
+            
             imagem.src = '/imagens/Fire-icon.png';
-            (function (linha, coluna) {
-                imagem.onclick = function () {
-                    atirar(linha, coluna);
-                };
-            })(linha, coluna);
+            imagem.onclick = function () {
+                atirar(this, i, j);
+            };
 
             cell.appendChild(imagem);
             row.appendChild(cell);
@@ -53,36 +55,25 @@ function criarTabela() {
 
     tableDiv.appendChild(table);
 
+
+    document.querySelector('.game-section').classList.remove('hidden');
     document.querySelector('.restart-button').classList.remove('hidden');
+    document.querySelector('.game-stats').classList.remove('hidden');
     document.querySelector('.start-button').classList.add('hidden');
-    document.querySelector('.image-section').classList.add('hidden');
 }
 
 
-function redirecionarParaPagina() {
-    window.location.href = 'jogo.html';
-}
-function acabouBarcos(imagem) {
-    var countBarcos = 0;
+function atirar(elementoImg, x, y) {
+    const caminhoImagem = matrizJogo[x][y];
+    elementoImg.src = caminhoImagem;
+    elementoImg.onclick = null;
 
-    for (let i = 0; i < 10; i++) {
-        for (let j = 0; j < 10; j++) {
-            if (imagens[i][j] !== 'bomba.png' && imagens[i][j] !== 'Fire-icon.png') {
-                countBarcos++;
-            }
-        }
-    }
-
-    if (countBarcos === 0) {
-        window.location.href = 'jogo.html';
-    }
+    atualizarScore(caminhoImagem);
+    atualizarVidas(caminhoImagem); 
+    verificarFimDeJogo();
 }
 
 
-
-// SCORE
-
-var score = 10;
 function atualizarScore(imagem) {
     if (imagem === '/imagens/bomba.png') {
         score -= 5;
@@ -92,30 +83,45 @@ function atualizarScore(imagem) {
         score += 20;
     } else if (imagem === '/imagens/Ship-3.png') {
         score += 30;
-    };
-
-    if (score <= 0) {
-        window.location.href = 'jogo.html';
     }
 
-    document.getElementById("score").textContent = "Score: " + score;
-}
+    if (score <= 0) {
+        redirecionarParaPagina();
+    }
 
-//VIDAS
-var vidas = 3; 
+    document.getElementById("score").textContent = "Pontuação: " + score;
+}
 
 
 function atualizarVidas(imagem) {
     if (imagem === '/imagens/bomba.png') {
-       vidas -= 1; 
+        vidas -= 1;
+        document.getElementById("vidas").textContent = "Vidas: " + vidas;
 
-        atualizarExibicaoVidas(); 
         if (vidas <= 0) {
-            window.location.href = 'jogo.html';
+            redirecionarParaPagina();
         }
     }
 }
 
-function atualizarExibicaoVidas() {
-    document.getElementById("vidas").textContent = "Vidas: " + vidas;
+
+function verificarFimDeJogo() {
+    let barcosRestantes = 0;
+
+    for (let i = 0; i < NUM_ROWS; i++) {
+        for (let j = 0; j < NUM_COLS; j++) {
+            const item = matrizJogo[i][j];
+            if (item.includes('Ship')) {
+                barcosRestantes++;
+            }
+        }
+    }
+
+    if (barcosRestantes === 0) {
+        redirecionarParaPagina();
+    }
+}
+
+function redirecionarParaPagina() {
+    window.location.href = 'jogo.html';
 }
